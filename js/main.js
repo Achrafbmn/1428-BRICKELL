@@ -446,4 +446,102 @@
 
     document.querySelectorAll('.reveal').forEach(function(el) { io.observe(el); });
   })();
+
+  // Gallery lightbox with next/prev navigation
+  (function galleryLightbox() {
+    var lightbox = document.getElementById("gallery-lightbox");
+    var figures = Array.prototype.slice.call(
+      document.querySelectorAll(".gallery-grid figure")
+    );
+    if (!lightbox || !figures.length) return;
+
+    var imgEl = lightbox.querySelector(".lightbox__img");
+    var captionEl = lightbox.querySelector(".lightbox__caption");
+    var indexEl = lightbox.querySelector(".lightbox__index");
+    var totalEl = lightbox.querySelector(".lightbox__total");
+    var closeBtn = lightbox.querySelector(".lightbox__close");
+    var prevBtn = lightbox.querySelector(".lightbox__nav--prev");
+    var nextBtn = lightbox.querySelector(".lightbox__nav--next");
+
+    var items = figures.map(function (fig) {
+      var img = fig.querySelector("img");
+      var cap = fig.querySelector("figcaption");
+      return {
+        src: img ? img.getAttribute("src") : "",
+        alt: img ? img.getAttribute("alt") || "" : "",
+        caption: cap ? cap.textContent.trim() : ""
+      };
+    });
+
+    var current = 0;
+    totalEl.textContent = String(items.length);
+
+    function render() {
+      var item = items[current];
+      imgEl.setAttribute("src", item.src);
+      imgEl.setAttribute("alt", item.alt);
+      captionEl.textContent = item.caption;
+      indexEl.textContent = String(current + 1);
+    }
+
+    function open(index) {
+      current = index;
+      render();
+      lightbox.classList.add("is-open");
+      lightbox.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      closeBtn.focus();
+    }
+
+    function close() {
+      lightbox.classList.remove("is-open");
+      lightbox.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    function step(delta) {
+      current = (current + delta + items.length) % items.length;
+      render();
+    }
+
+    figures.forEach(function (fig, idx) {
+      fig.setAttribute("tabindex", "0");
+      fig.setAttribute("role", "button");
+      fig.setAttribute("aria-label", "View image " + (idx + 1));
+      fig.addEventListener("click", function () { open(idx); });
+      fig.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open(idx);
+        }
+      });
+    });
+
+    nextBtn.addEventListener("click", function (e) { e.stopPropagation(); step(1); });
+    prevBtn.addEventListener("click", function (e) { e.stopPropagation(); step(-1); });
+    closeBtn.addEventListener("click", function (e) { e.stopPropagation(); close(); });
+
+    lightbox.addEventListener("click", function (e) {
+      if (e.target === lightbox) close();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (!lightbox.classList.contains("is-open")) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowRight") step(1);
+      else if (e.key === "ArrowLeft") step(-1);
+    });
+
+    // Touch swipe navigation
+    var touchStartX = null;
+    lightbox.addEventListener("touchstart", function (e) {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    lightbox.addEventListener("touchend", function (e) {
+      if (touchStartX === null) return;
+      var dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+      touchStartX = null;
+    }, { passive: true });
+  })();
 })();
