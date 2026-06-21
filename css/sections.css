@@ -188,16 +188,18 @@
 }
 
 .gallery-section__overlay-top {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
+  font-weight: 500;
   font-size: 0.85rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 
 .gallery-section__overlay-main {
-  font-family: arial(body);
+  font-family: var(--font-serif);
+  font-weight: 500;
   font-size: clamp(1.5rem, 3vw, 2.25rem);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
