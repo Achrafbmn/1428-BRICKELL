@@ -188,16 +188,18 @@
 }
 
 .gallery-section__overlay-top {
-  font-family: var(--font-serif);
+  font-family: "Wix madefor text";
+  font-weight: 400;
   font-size: 0.85rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 
 .gallery-section__overlay-main {
-  font-family: arial(body);
+  font-family: "Wix madefor text";
+  font-weight: lighter;
   font-size: clamp(1.5rem, 3vw, 2.25rem);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
